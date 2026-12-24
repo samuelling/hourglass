@@ -30,7 +30,7 @@ const showOnly=(o,v)=>{if(o)o.visible=v};
 const body=(id,s,x,y,z,f)=>{const o=obj[id];if(!o)return;o.visible=f>.004;o.position.set(x,y,z);o.scale.setScalar(s);o.material.uniforms.uF.value=f};
 const glow=(id,x,y,z,r,f,core,min=0)=>{const o=obj[id];if(!o)return;const u=o.material.uniforms;o.visible=f>.004;o.position.set(x,y,z);u.uR.value=r;u.uF.value=f;if(core!=null)u.uCore.value=core;u.uMin.value=min;u.uView.value.set(K.asp,Math.tan(V.cam.fov*Math.PI/360))};
 /* smooth place beside and behind the glass for something s units wide */
-const beside=(s,side,wide)=>[side*(.20+.30*Math.min(s,1.2)+.62*Math.max(s-1.2,0)+(K.asp>.8?.22+.10*s:0)),.5+.10*Math.min(s,1)*side*-.3,-(.62+.60*s)];
+const beside=(s,side)=>K.asp>.8?[side*(.30+.5*s+.25*Math.max(s-1.6,0)),.5-(side<0?.10:.02)*Math.min(s,1),-.10-.16*Math.min(s,1)-.75*Math.max(s-1.2,0)]:[side*(.20+.30*Math.min(s,1.2)+.62*Math.max(s-1.2,0)),.5+.10*Math.min(s,1)*side*-.3,-(.62+.60*s)];
 const lab=(id,name,size,x,y,z,a)=>{if(a>.02)labels.push({id,name,size,x,y,z,a})};
 export function place(time){labels.length=0;const H=st.H,L=Math.log10(H),cam=V.cam;
  const kS=ss(4.9,5.9,L),deep=ss(13.8,15.2,L),des=ss(27.5,28.4,L),air=H<2e10;
@@ -54,7 +54,7 @@ export function place(time){labels.length=0;const H=st.H,L=Math.log10(H),cam=V.c
  if(H>=1.2e9&&H<3e10)glow('earthdot',0,-.004,0,.02,1-ss(1.5e10,3e10,H),null,.0045);else showOnly(obj.earthdot,false);
  lab('earth','Earth','12,742 km',.0,-2*6.371e6/H,.0,ss(7.02,7.2,L)*(1-ss(9.0,9.3,L)));
  /* worlds and suns beside the glass */
- const put=(id,key,name,txt,side,smax)=>{const s=obj[id]?obj[id].userData.size/H:0;const f=ss(.03,.07,s)*(1-ss(smax*.62,smax,s));if(f<=.003){showOnly(obj[id],false);return null}const[x,y,z]=beside(s,side);body(id,s,x,y,z,(1-ss(smax*.62,smax,s))*ss(.03,.05,s));lab(key,name,txt,x,y+s*.5,z,f*(1-ss(1.5,2.2,s)));return[s,x,y,z,f]};
+ const put=(id,key,name,txt,side,smax)=>{const s=obj[id]?obj[id].userData.size/H:0;const f=ss(.03,.07,s)*(1-ss(smax*.62,smax,s));if(f<=.003){showOnly(obj[id],false);return null}let[x,y,z]=beside(s,side);if(id=='saturn'&&K.asp>.8)x+=.44*s;if(id=='rigel'&&K.asp>.8)y-=.16*Math.min(s,1.4);body(id,s,x,y,z,(1-ss(smax*.62,smax,s))*ss(.03,.05,s));lab(key,name,txt,x,y+s*.5,z,f*(1-ss(1.5,2.2,s)));return[s,x,y,z,f]};
  let r=put('moon','moon','The Moon','3,475 km',1,4.2);
  r=put('jupiter','jupiter','Jupiter','140,000 km',-1,5);if(obj.jupiter)obj.jupiter.material.uniforms.uSpin.value=time*.002;
  r=put('saturn','saturnp','Saturn','116,000 km',1,3.2);if(obj.rings){obj.rings.visible=!!r;if(r){const ax=tmp.set(.30,.86,.42).normalize();obj.rings.position.set(r[1],r[2],r[3]);obj.rings.scale.setScalar(r[0]);obj.rings.quaternion.setFromUnitVectors(v3(0,0,1),ax);const u=obj.rings.material.uniforms;u.uC.value.set(r[1],r[2],r[3]);u.uAxis.value.copy(ax);u.uR.value=r[0]*.5;u.uF.value=r[4];obj.saturn.quaternion.setFromUnitVectors(v3(0,1,0),ax);obj.saturn.material.uniforms.uAxis.value.copy(ax);obj.saturn.material.uniforms.uSpin.value=time*.002}}
