@@ -21,7 +21,7 @@ const busy=ms=>busyUntil=Math.max(busyUntil,performance.now()+ms);
  ruler.addEventListener('wheel',wheel,{passive:false});canvas.addEventListener('wheel',wheel,{passive:false});
  addEventListener('keydown',e=>{if($('sheet').open||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const k={ArrowRight:1,ArrowLeft:-1,PageUp:5,PageDown:-5}[e.key];if(k){e.preventDefault();go(Math.round(ut)+k)}else if(e.key=='Home'){e.preventDefault();go(0)}else if(e.key=='End'){e.preventDefault();go(N-1)}else if(e.key==' '&&!/BUTTON|A/.test(document.activeElement.tagName)){e.preventDefault();flip()}})}
 /* ---------------- the run ---------------- */
-const one=()=>u<.12&&GR.S.ready;let asked=false;
+const HAVE_RUN=false,one=()=>u<.12&&GR.S.ready;let asked=false;
 const run={tau:.16,mode:'lapse',on:!calm,fl:0,front:1,tail:0,since:.2,jam:false};
 let tab=null,tabH=0;const table=()=>{if(tabH!=H){tabH=H;const r=H>5e4&&H<2.3e7?F.runTime(Math.min(H,F.limit().H*.9998)):null;tab=r&&isFinite(r.T)?r.tt:null}return tab};
 const pOf=t=>{const a=table();if(!a)return t;let i=0,n=a.length-1;while(i<n-1&&a[i+1]<t)i++;return cl((i+(t-a[i])/Math.max(a[i+1]-a[i],1e-9))/n,0,1)},tOf=p=>{const a=table();if(!a)return p;const x=p*(a.length-1),i=Math.min(Math.floor(x),a.length-2);return a[i]+(a[i+1]-a[i])*(x-i)};
@@ -30,7 +30,7 @@ const keep=()=>store.set(SAVE,run.mode=='real'&&T>90&&T<1e30?{id:STOPS[idx].id,s
 function flip(){if(run.fl>0||forever>.5)return;if(one()&&run.tau<1){run.rush=true;run.on=true;busy(900);$('flip').blur();return}run.fl=1e-6;busy(3200);$('flip').blur()}
 function landed(){const p=pOf(run.tau);run.tau=tOf(1-p);run.since=0;run.front=0;run.tail=0;run.on=true;run.fl=0;keep()}
 $('flip').onclick=flip;
-$('speed').onclick=()=>{run.mode=run.mode=='real'?'lapse':'real';run.on=true;keep();ui(true)};
+$('speed').onclick=()=>{run.mode=run.mode=='real'?'lapse':'real';run.on=true;if(run.mode=='real'&&forever<.01&&run.fl==0){if(run.tau<1)run.rush=true;else run.fl=1e-6;busy(3600)}keep();ui(true)};
 /* ---------------- looking around ---------------- */
 const view={az:0,el:0,vaz:0,vel:0,zoom:1,drag:false};
 {const P=new Map();let pinch=0,z0=1;const two=()=>{const[a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
@@ -45,10 +45,10 @@ const put=(el,t)=>{t=nb(t);if(el.textContent!==t)el.textContent=t};
 function ui(force){const i=Math.round(u),near=Math.abs(u-i)<.06,s=STOPS[i];
  if(i!=idx||force){idx=i;ticks.forEach((d,k)=>d.classList.toggle('on',k==i));put($('cap'),s.c);document.body.classList.toggle('t',!s.real&&!s.inf);const v=verdict(s);$('hold').dataset.t=v.tone;put($('hold').lastElementChild,v.label);$('hold').hidden=false;ruler.setAttribute('aria-valuenow',i+1);ruler.setAttribute('aria-valuetext',s.n);
   $('flip').disabled=!!s.inf;$('flip').style.opacity=s.inf?.45:1;layout()}
- const title=near?s.n:u>N-2+.5?'Forever':ST.time(T);put($('title'),title);
+ const title=near?s.n:u>N-2+.5?'Forever':ST.time(T);put($('title'),title);{const n=Math.max(16,title.length),q=innerWidth<800?`min(${(12.5*16/n).toFixed(2)}vw,74px)`:'';if($('title').style.fontSize!=q)$('title').style.fontSize=q}
  put($('stats'),s.inf&&u>N-1.5?'It never runs out':ST.len(near?s.H:H)+' tall'+(F.mass(H)<1.5e53?', '+ST.mass(F.mass(near?s.H:H))+' of sand':''));
  const real=run.mode=='real',b=$('speed');b.setAttribute('aria-pressed',real);put(b.lastElementChild,real?'Real time':T<2?'Slowed':'Sped up');
- const pr=$('prog');pr.style.visibility=forever>.5?'hidden':'visible';if(forever<=.5){const el=run.tau*T;put($('gone'),run.jam?'Jammed':run.fl>0?'Turning':run.tau>=1?'Run out':(el<.95&&T>50?'Just started':ST.time(el)+' in'));$('track').firstChild.style.transform=`scaleX(${cl(run.tau,0,1).toFixed(4)})`;
+ const pr=$('prog');pr.style.visibility=forever>.5?'hidden':'visible';if(forever<=.5){const el=run.tau*T;put($('gone'),run.jam?'Jammed':run.rush?'Emptying':run.fl>0?'Turning':run.tau>=1?'Run out':(el<.95&&T>50?'Just started':ST.time(el)+' in'));$('track').firstChild.style.transform=`scaleX(${cl(run.tau,0,1).toFixed(4)})`;
   put($('left'),run.tau>=1?'':real?(T>90?'ends '+ending():ST.time(Math.max(T-el,0))+' left'):T<2?'14× slower':ST.sig(T/dur(),2).length<9?ST.sig(T/dur(),2)+'× faster':ST.p10(Math.round(Math.log10(T/dur())))+'× faster')}
 }
 function ending(){const left=(1-run.tau)*T;if(left<8.64e7*365*200/1000&&left<8.6e12){const d=new Date(Date.now()+left*1000);if(left<86400*1.5)return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});if(d.getFullYear()<10000)return left<F.YR*3?d.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'}):'in '+d.getFullYear()}return'in '+ST.time(left)}
@@ -71,13 +71,13 @@ const pool=new Map(),lw=$('labels');function drawLabels(w,h,dt){const seen=new S
  for(const[k,d]of pool)if(!seen.has(k)){d.a*=Math.max(0,1-dt*9);d.e.style.opacity=d.a<.01?0:d.a.toFixed(3)}}
 /* ---------------- size and quality ---------------- */
 const phone=Math.min(screen.width,screen.height)<760||/Mobi|Android/.test(navigator.userAgent),dprMax=Math.min(devicePixelRatio||1,2);let pr=Math.min(dprMax,phone?1.35:1.5),w=0,h=0,hdr={b:170,side:false,r:0},mainTop=600,off=0,offT=0;S.budget.web=phone?4.2e5:1.1e6;
-function layout(){const a=document.querySelector('header').getBoundingClientRect(),b=document.querySelector('main').getBoundingClientRect(),c=$('cap').getBoundingClientRect();hdr={b:a.bottom,side:innerWidth>=800||innerHeight<520,r:a.right+10};mainTop=c.height>4?c.bottom-$('cap').scrollHeight:b.top;mainTop=Math.min(mainTop,b.top+(c.height>4?30:0));const t0=hdr.side?18:hdr.b-14;offT=.5-((t0+b.top)/2)/innerHeight}
+function layout(){const a=document.querySelector('header').getBoundingClientRect(),b=document.querySelector('main').getBoundingClientRect(),c=$('cap').getBoundingClientRect();hdr={b:a.bottom,side:innerWidth>=800||innerHeight<520,r:a.right+10};mainTop=c.height>4?c.bottom-$('cap').scrollHeight:b.top;mainTop=Math.min(mainTop,b.top+(c.height>4?30:0));const t0=hdr.side?18:hdr.b-14;offT=.5-((t0+b.top)/2)/innerHeight;st.fit=cl(.57*innerHeight/Math.max(b.top-t0,60),0,1.5)}
 function size(){w=innerWidth;h=innerHeight;if(ok)V.resize(w,h,pr);A.setDpr(pr);W=ticks[0].getBoundingClientRect().width||92;ruler.scrollLeft=ut*W;layout();off=offT;if(lens&&!lbox.hidden)lens.size();busy(600)}
 let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(size,80)});
 const slow={a:16,n:0,t:0};function quality(d,now){if(d>120)return;slow.a=slow.a*.93+d*.07;if(++slow.n<40||now-slow.t<1500)return;let q=pr;if(slow.a>25)q=Math.max(pr*.8,phone?.7:.6);else if(slow.a<14.5&&pr<dprMax&&slow.n>120)q=Math.min(pr*1.18,dprMax);if(Math.abs(q-pr)>.04){pr=q;V.resize(w,h,pr);A.setDpr(pr);slow.t=now;slow.n=0;slow.a=18}}
 /* ---------------- the loop ---------------- */
-let last=0,acc=0,oldH=0,envLeft=0,time=0,loaded=false,lastUi=0,frames=0;
-function tick(now){requestAnimationFrame(tick);if(document.hidden){last=now;return}const act=now<busyUntil||run.fl>0||view.drag||intro||Math.abs(ut-u)>.002,d=now-last;if(!act&&d<(lbox.hidden?30:46))return;last=now;const dt=Math.min(d/1000,.06);if(act&&d<200)quality(d,now);time+=dt;
+let popT=1e9,last=0,acc=0,oldH=0,envLeft=0,time=0,loaded=false,lastUi=0,frames=0;
+function tick(now){requestAnimationFrame(tick);if(document.hidden){last=now;return}const act=now<busyUntil||run.fl>0||view.drag||intro||Math.abs(ut-u)>.002,d=now-last;if(lens&&!lbox.hidden){lens.frame(now);lensWords(now)}if(!act&&d<(lbox.hidden?30:62))return;last=now;const dt=Math.min(d/1000,.06);if(act&&d<200)quality(d,now);time+=dt;
  if(intro){intro.t+=dt;const q=cl(intro.t/intro.d,0,1),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;ut=u=mix(intro.a,intro.b,e);ruler.scrollLeft=ut*W;if(q>=1){intro=null;ruler.style.scrollSnapType=''}}
  u+=(ut-u)*(1-Math.exp(-dt*13));if(Math.abs(ut-u)<.0006)u=ut;H=Math.exp(at(lH,u));T=Math.exp(at(lT,u));forever=ss(N-1.75,N-1.02,u);
  /* sand */
@@ -86,16 +86,16 @@ function tick(now){requestAnimationFrame(tick);if(document.hidden){last=now;retu
  else if(run.on&&run.tau<1&&forever<.02&&!run.jam){const a=pOf(run.tau);if(run.mode=='real'&&T>90){run.tau=Math.min(1,run.tau+dt/T)}else run.tau=Math.min(1,run.tau+dt/dur());run.since+=Math.max(pOf(run.tau)-a,0);run.front+=dt/.6;if(run.tau>=1)run.tail=1e-6}
  else if(run.tau>=1)run.tail+=dt/.5;
  const p=pOf(cl(run.tau,0,1)),e=run.fl,ez=one()?e*e*(3-2*e):e<.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2;st.vt=1-p;st.vb=p;st.since=run.since+(calm?.2:0);st.th=ez*Math.PI*.99999+forever*Math.PI/2;if(forever>0){st.vt=mix(1-p,.5,forever);st.vb=1-st.vt}
- st.streamLen=.95*Math.min(run.front,1.2)**2;st.streamTop=run.tau>=1?-.5*run.tail*run.tail:0;st.streamOn=(run.on||p>0)&&run.fl==0&&forever==0&&!run.jam&&run.tail<1.1&&(run.tau<1||run.tail>0)&&run.tau>0?1:0;st.forever=forever;
+ st.lift=run.fl>0?.44*Math.pow(Math.sin(Math.PI*ez),.8):0;st.streamLen=.95*Math.min(run.front,1.2)**2;st.streamTop=run.tau>=1?-.5*run.tail*run.tail:0;st.streamOn=(run.on||p>0)&&run.fl==0&&forever==0&&!run.jam&&run.tail<1.1&&(run.tau<1||run.tail>0)&&run.tau>0?1:0;st.forever=forever;
  /* camera */
  if(!view.drag){view.az+=view.vaz*dt*60*.9;view.el+=view.vel*dt*60*.9;const k=Math.exp(-dt*4.2);view.vaz*=k;view.vel*=k;if(view.back){view.az*=Math.exp(-dt*6);view.el*=Math.exp(-dt*6);view.zoom+=(1-view.zoom)*(1-Math.exp(-dt*6));if(Math.abs(view.az)+Math.abs(view.el)<.004)view.back=0}}else view.back=0;view.el=cl(view.el,-.02,1.25);view.az=((view.az+Math.PI*3)%(Math.PI*2))-Math.PI;off+=(offT-off)*(1-Math.exp(-dt*6));
  st.H=H;st.az=view.az+(calm?0:.045*Math.sin(time*.13));st.el=view.el+(calm?0:.008*Math.sin(time*.17));st.zoom=view.zoom;
  if(H>2e3)S.initEarth(V.terrain);if(H>3e3&&!S.ready.solar){S.initSolar();warm()}if(H>1e9&&!S.ready.deep){S.initDeep();warm()}
- if(u<1.6&&!asked){asked=true;GR.load(new URL('../assets/run.bin',import.meta.url).href).then(()=>busy(800)).catch(e=>console.error(e))}
- if(ok){A.update(time,w/h,off);A.tint();const g1=GR.show(one(),run.fl,cl(run.tau,0,1),h*pr);V.setBg(g1?1:.5);const ch=Math.abs(H/oldH-1)>1e-5||run.fl>0;if(ch||frames<4||loaded==1){envLeft=14;if(loaded==1)loaded=2}if(ch||frames<4||loaded==2||K.things.whale&&K.things.whale.visible){V.renderShadow(C0,3);if(loaded==2)loaded=3}
+ if(u<1.6&&!asked&&HAVE_RUN){asked=true;GR.load(new URL('../assets/run.bin',import.meta.url).href).then(()=>busy(800)).catch(e=>console.error(e))}
+ st.pop=loaded?ss(0,.9,time-popT):0;if(loaded&&time-popT<1.1)oldH=0;
+ if(ok){A.update(time,w/h,off);A.tint();const g1=GR.show(one(),run.fl,cl(run.tau,0,1),h*pr);V.setBg(g1?1:.5);const ch=Math.abs(H/oldH-1)>1e-5||run.fl>0;if(ch||frames<4||loaded==1){envLeft=14;if(loaded==1){loaded=2;popT=time}}if(ch||frames<4||loaded==2||K.things.whale&&K.things.whale.visible){V.renderShadow(C0,3);if(loaded==2)loaded=3}
   if(frames<2)V.updateEnv(true);else if(envLeft>0){envLeft--;V.updateEnv(false)}oldH=H;V.render(time);frames++;if(frames==2)canvas.classList.add('on');drawLabels(w,h,dt)}
- if(now-lastUi>90||act){lastUi=now;ui()}
- if(lens&&!lbox.hidden){lens.frame(dt);lensWords(now)}}
+ if(now-lastUi>90||act){lastUi=now;ui()}}
 const C0=new V.T.Vector3(0,.5,0);
 const warm=()=>{if(V.ren.compileAsync)V.ren.compileAsync(V.scene,V.cam).catch(()=>{});busy(1500)};
 /* ---------------- begin ---------------- */

@@ -15,13 +15,13 @@ let pr=1;export const setDpr=d=>{pr=d};
 const PER=V.casters,tmp=v3(),K={};
 export const KU=3.64e-31;                                                  // one drawn grain (0.32 mm) stands for the observable universe
 export function camera(aspect,offY=0){const L=Math.log10(st.H),kP=ss(5.75,6.85,L)*(1-ss(7.5,8.25,L)),orb=ss(10.5,11.1,L)*(1-ss(13.6,14.6,L)),gal=ss(19.2,20.4,L)*(1-ss(21.7,22.6,L)),des=ss(27.6,28.6,L);
- const cam=V.cam,hh=Math.max(.80,(aspect<.8?.60:.70)/aspect),d0=hh/Math.tan(cam.fov*Math.PI/360),d=d0*st.zoom*(1+.50*kP+.22*orb+.12*gal);
- let el=cl(.012+st.el+.15*kP+.40*orb+.36*gal+.02*des,-.35,1.35);const ty=.5-.40*kP-.10*orb-.12*gal,az=st.az;
+ const cam=V.cam,hh=Math.max(.80,st.fit||0,(aspect<.8?.60:.70)/aspect),d0=hh/Math.tan(cam.fov*Math.PI/360),d=d0*st.zoom*(1+.50*kP+.22*orb+.12*gal);
+ let el=cl(.012+st.el+.15*kP+.40*orb+.36*gal+.02*des,-.35,1.35);const ty=.5-.40*kP-.10*orb-.12*gal-.14*st.forever,az=st.az;
  cam.position.set(Math.sin(az)*Math.cos(el)*d,ty+Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d);K.d=d;K.ty=ty;K.asp=aspect;K.offY=offY;return{d,ty}}
 const HD=()=>st.H>1e27?st.H*KU:st.H;
 const gh=(x,z)=>height(x,z,HD(),U.uBand.value,U.uWind.value);
 function sand(){const Vs=VBULB*PH.fill,m=.6,H=st.H;const neck=Math.max(PH.D*.5/H,.0021);U.uNeck.value=neck;
- const c=Math.cos(st.th),s=Math.sin(st.th);U.uFlip.value.set(c,s);U.uSn.value.set(s,c,0);
+ U.uCen.value.y=.5+(st.lift||0)-.262*st.forever;const c=Math.cos(st.th),s=Math.sin(st.th);U.uFlip.value.set(c,s);U.uSn.value.set(s,c,0);
  const vt=st.vt*Vs,vb=st.vb*Vs;
  if(Math.abs(s)>1e-3||c<0){const a=tilted(vt,1,c,s),b=tilted(vb,-1,c,s);U.uSand.value.set(a,0,b,0);st.top=st.bot=0;U.uStream.value.set(0,1,0,0)}
  else{const k=m*Math.min(1,st.since*14),mt=k,mb=k,[a,b]=levels(vt,vb,mt,mb);U.uSand.value.set(vt<1e-7?-.05:a,mt,-.465+(vb<1e-7?-.05:b),-mb);st.top=a;st.bot=-.465+b;
@@ -36,12 +36,12 @@ export function place(time){labels.length=0;const H=st.H,L=Math.log10(H),cam=V.c
  const kS=ss(4.9,5.9,L),deep=ss(13.8,15.2,L),des=ss(27.5,28.4,L),air=H<2e10;
  /* line of things on the ground */
  const cur={'-1':.262,'1':.262};
- for(const[k,name,side,turn]of LINE){const m=things[k];if(!m)continue;const s=m.userData.size/H,vis=s>.012&&s<2.6&&H<1e6;m.visible=vis;if(!vis)continue;const q=m.userData.unit/H;let g=ss(.012,.03,s);m.scale.setScalar(q*g);
+ for(const[k,name,side,turn]of LINE){const m=things[k];if(!m)continue;const s=m.userData.size/H,vis=s>.012&&s<2.6&&H<1e6;m.visible=vis;if(!vis)continue;const q=m.userData.unit/H;let g=ss(.012,.03,s)*(st.pop==null?1:st.pop);if(g<=0){m.visible=false;continue}m.scale.setScalar(q*g);
   const lo=m.userData.lo,hi=m.userData.hi,cT=Math.abs(Math.cos(turn)),sT=Math.abs(Math.sin(turn));let hw=(Math.max(-lo[0],hi[0])*cT+Math.max(-lo[2],hi[2])*sT)/H;let x,z,y=0,ry=turn;
   const nar=K.asp<.8,Wv=z=>Math.tan(cam.fov*Math.PI/360)*K.asp*(K.d-z),out=3.4*ss(1.6,2.5,s);
   if(k=='fuji'||k=='everest'){x=side*(.16+.50*s);z=-(.75+2.1*s);x+=side*out*3}
   else if(k=='whale'){const q=ss(.10,.30,s);g*=ss(.13,.19,s);m.scale.setScalar(m.userData.unit/H*Math.max(g,1e-4));z=nar?-.30-.7*Math.max(s-.8,0):-.35;x=nar?mix(.40,.03,q):.62+.25*s;y=nar?mix(.42,1.24+.05*s,q):.62;x+=out;}
-  else{const big=k=='pyramid'?1.7:nar?1.75:1.15;z=.10-.12*Math.min(s,1)-Math.max(s-1,0)*big;if(k=='pyramid')z-=.55*s;
+  else{const big=k=='pyramid'?1.7:nar?1.75:1.6;z=.10-.12*Math.min(s,1)-Math.max(s-1,0)*big;if(k=='pyramid')z-=.55*s;
    let c=cur[side]+.018+hw;if(nar)c=Math.min(c,Math.max(Wv(z)-hw*.93,.14));{const ov=k=='pyramid'?0:ss(0,.07,.255-(c-hw)),u=ss(.42,.52,s);z+=ov*mix(.26,-.62,u);c+=ov*1.3*u*(1-u)}x=side*(c+out);cur[side]+=(2*hw+.018)*(1-ss(.9,1.5,s))}
   m.position.set(x,y,z);m.rotation.set(0,ry,0);if(k=='whale'){m.material.uniforms.uSwim.value=time;m.rotation.set(0,Math.PI-.38,.05*Math.sin(time*.35)+.07);}else if(k!='fuji'&&k!='everest')m.position.y+=gh(x,z)-.0015;else m.position.y=-(x*x+z*z)/(2*6.371e6/H)-.004*s;
   const top=(k=='whale'?.09:hi[1]/H*g)+m.position.y;lab(k,name,SIZE[k],x+(k=='giraffe'?-.10*s:0),top,z,ss(.085,.15,s)*(k=='whale'?ss(.15,.2,s):1)*(1-ss(1.7,2.2,s)))}

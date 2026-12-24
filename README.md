@@ -11,9 +11,9 @@ Drag the ruler to change the time. The glass is drawn at the height it would nee
 
 ## How the size is set
 
-Every glass uses 0.11 mm sand and a 0.84 mm neck, the sizes used in the one-year hourglass in Nima, Japan. The flow comes from a discrete element simulation of the grains (contacts, friction, rolling resistance, stickiness). It passes about 27,000 grains a second, or 1.6 tonnes a year. Ten times the time needs ten times the sand and 2.15 times the height.
+Every glass uses 0.11 mm sand and a 0.84 mm neck, the sizes used in the one-year hourglass in Nima, Japan. The flow comes from a discrete element simulation of the grains (contacts, friction, rolling resistance, stickiness). It passes about 26,000 grains a second, or 1.5 tonnes a year. Ten times the time needs ten times the sand and 2.15 times the height.
 
-The simulation is about 1.6 times faster than the real Nima glass, which runs a year on about 1 tonne. That makes these glasses at most 17% too tall.
+The simulation is about 1.5 times faster than the real Nima glass, which runs a year on about 1 tonne. That makes these glasses at most 15% too tall.
 
 | Limit | Reached at about | Based on |
 | --- | --- | --- |

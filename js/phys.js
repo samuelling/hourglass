@@ -2,7 +2,7 @@
 import{r0,VBULB,HB,RB,levels}from'./glass.js';
 export const YR=3.15576e7,G=6.674e-11,ME=5.972e24,REm=6.371e6,g0=9.81;
 /* measured in the grain simulation (dem/): grains through the neck per unit of sqrt(d/g), packing of the sand above it */
-export const DEM={rate:88.6,mass:90.3,phi:.5215,C:.862,k:1.15,D0:.84e-3,d0:.11e-3,rhoG:2650};
+export const DEM={rate:88.6,mass:90.3,phi:.5215,C:.846,k:1.15,D0:.84e-3,d0:.11e-3,rhoG:2650};
 export const P={d:.11e-3,D:.84e-3,g:1,hum:5,same:true,fill:.77};
 const KV=()=>VBULB*P.fill;                                   // sand volume / H^3
 export const cohesion=(d,hum)=>{ // grip of one contact in grain weights: rough van der Waals contact plus condensed water, as in the grain lab

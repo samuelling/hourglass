@@ -66,6 +66,7 @@ dialog::backdrop{background:rgba(8,6,4,.45)}
 @media (min-width:800px){:root{--w:112px}header{text-align:left;left:44px;top:36px;padding:0;right:auto;max-width:44vw}h1{text-wrap:wrap}#cap{font-size:17px}
  #lens{left:auto;right:40px;top:50%;transform:translateY(-58%);width:372px}
  dialog{margin:auto;border-radius:26px}.shade{background:linear-gradient(105deg,rgba(10,20,42,.55),rgba(10,20,42,.12) 34%,transparent 48%),linear-gradient(transparent 60%,rgba(22,12,4,.36) 80%,rgba(16,9,4,.74))}}
+@media (max-width:379px){.row{gap:6px;padding:0 10px}.row button{font-size:12.5px;padding:4px 3px;white-space:nowrap}.row .main{font-size:15px;gap:6px}}
 @media (max-height:700px) and (max-width:799px){h1{font-size:38px}#cap{font-size:15px;margin-bottom:8px}#prog{margin-bottom:8px}}
 @media (max-height:520px) and (min-width:560px){header{text-align:left;left:20px;top:12px;right:auto;max-width:42vw;padding:0}h1{font-size:34px}#cap{display:none}#rulerbox{height:56px}}
 @media (prefers-reduced-motion:reduce){#c{transition:none}.row button{transition:none}}

@@ -96,7 +96,7 @@ function buildTerrain(){
   }
   vec3 sh=hgShadow(vP)*propShadow(vP,dl);
   // contact darkening under the glass and the light it throws on the sand
-  float ct=1.-.55*exp(-sq(max(s-.225,0.)/.05))*(1.-uGhost);
+  float ct=1.-.55*exp(-sq(max(s-.225,0.)/.05))*(1.-uGhost)*sat(1.-abs(uCen.y-.5)*7.);
   vec3 E=uSunE*sT*sh;vec3 amb=skyLight(n)*ao*ct;
   vec3 L=alb*(E*dl/PI+amb)+E*gl*.55*(1.-uTexOn*smoothstep(1.,50.,foot));
   L+=ow*E;
@@ -134,7 +134,7 @@ export const GLASS_FS=`in vec3 vP;in vec3 vN;in vec3 vL;uniform samplerCube uEnv
   // light leaking through the thin edges of the pile
   float tL=wallT(p,Ls),dz=max(-surf(p,S),0.),tS=dz/max(dot(Ls,uSn)-S.y*dot(Ls.xz,p.xz/max(length(p.xz),1e-4)),1e-3);float thick=wall?min(tL,max(tS,0.)):1e3;float sk=clamp(.0032/uH,.0035,.035);
   vec3 glow=vec3(1.,.50,.15)*exp(-thick/sk)*.60+vec3(1.,.36,.08)*exp(-thick/(sk*3.))*.18;
-  vec3 wn=toW(n);vec3 L=alb*(sunC*(dif/PI+glow*.55*smoothstep(.30,-.12,ndl))+skyLight(wn)*ao*.95);
+  vec3 wn=toW(n);vec3 L=alb*(sunC*(dif/PI+glow*.55*smoothstep(.30,-.12,ndl))+skyLight(wn)*vec3(1.14,.90,.70)*ao*.95);
   // glitter
   {float cz=max(foot*2.,uGrain);float lv=exp2(ceil(log2(cz/uGrain)))*uGrain;vec2 q=g/lv;ivec2 c=ivec2(floor(q));vec2 r2=h2(c,79u);float th=6.2832*r2.x,sl=sqrt(r2.y)*1.2;vec3 fn=normalize(n+(t1*cos(th)+t2*sin(th))*sl);
    float sp=dot(fn,normalize(Ls-rd));L+=sunC*open*smoothstep(.9965,.9997,sp)*smoothstep(1.4,.4,length(q-vec2(c)-.5)*lv/max(foot,uGrain*.4))*.45*smoothstep(0.,.1,ndl+.05);}
