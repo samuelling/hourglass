@@ -30,7 +30,7 @@ Past 18,800 km the page says "Thought experiment" and keeps the simple rule.
 - `js/stage.js`: places everything for a given height
 - `js/view.js`, `js/glsl.js`, `js/atmo.js`, `js/ground.js`, `js/glass.js`: glass, sand, desert, sky
 - `js/things.js`, `js/space.js`: size references on the ground and beyond
-- `js/grains.js`: playback of the fully simulated one-second glass, 26,200 grains
+- `js/grains.js`: playback of the fully simulated one-second glass, 26,200 grains (it emptied in 1.02 s)
 - `js/lens.js`, `js/lens-worker.js`: the live view of the neck, running the grain model in WebAssembly
 - `sim/`: the simulation code in C, and the cosmic web and nebula scripts
 

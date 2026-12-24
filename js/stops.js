@@ -5,7 +5,7 @@ const sup=n=>String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);export
 const big=n=>p10(n)+' years';
 /* k: ruler label, n: title, t: seconds, c: caption */
 export const STOPS=[
- {id:'1s',k:'1 sec',n:'1 second',t:1,c:'Just 26,200 grains of sand.'},
+ {id:'1s',k:'1 sec',n:'1 second',t:1,c:'26,200 grains, and every one of them is simulated.'},
  {id:'1min',k:'1 min',n:'1 minute',t:60,c:'The same grains and the same neck, with 60 times more sand on top.'},
  {id:'1h',k:'1 hour',n:'1 hour',t:3600,c:'A little shorter than a pencil. A year needs one only 21 times taller.'},
  {id:'1d',k:'1 day',n:'1 day',t:86400,c:'Knee-high, with about as much sand as a cat weighs.'},

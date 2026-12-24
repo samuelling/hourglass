@@ -9,9 +9,9 @@ int main(int c,char**a){FILE*f=fopen(a[1],"rb");int N;if(fread(&N,4,1,f)!=1)retu
  unsigned char*cnt=malloc(N);long K=0;unsigned short*kf=malloc(2L*N*256);short*kp=malloc(6L*N*256);
  for(int i=0;i<N;i++){int s=0,n=0;long k0=K;
   #define PT(t) (P+3L*(N*(long)(t)+i))
-  #define PUT(t) {float*q=PT(t);kf[K]=t;for(int d=0;d<3;d++){float v=q[d]*600;kp[3*K+d]=(short)lrintf(v>32700?32700:v<-32700?-32700:v);}K++;n++;}
+  #define PUT(t) {float*q=PT(t);kf[K]=t;for(int d=0;d<3;d++){float v=q[d]*160;kp[3*K+d]=(short)lrintf(v>32700?32700:v<-32700?-32700:v);}K++;n++;}
   PUT(0)
-  while(s<F-1){int e=s+1,best=s+1;while(e<F){float*A=PT(s),*B=PT(e);int ok=1;for(int t=s+1;t<e&&ok;t++){float w=(float)(t-s)/(e-s),*q=PT(t),d2=0,v2=0;float*q1=PT(t-1);for(int d=0;d<3;d++){float x=A[d]+(B[d]-A[d])*w-q[d];d2+=x*x;float y=q[d]-q1[d];v2+=y*y;}float tol=.07f+.055f*sqrtf(v2);if(d2>tol*tol)ok=0;}
+  while(s<F-1){int e=s+1,best=s+1;while(e<F){float*A=PT(s),*B=PT(e);int ok=1;for(int t=s+1;t<e&&ok;t++){float w=(float)(t-s)/(e-s),*q=PT(t),d2=0,v2=0;float*q1=PT(t-1);for(int d=0;d<3;d++){float x=A[d]+(B[d]-A[d])*w-q[d];d2+=x*x;float y=q[d]-q1[d];v2+=y*y;}float tol=.23f+.08f*sqrtf(v2);if(d2>tol*tol)ok=0;}
     if(ok){best=e;e+=(e-s>24?6:1);}else if(e-best>12||e-s<=25)break;else e++;}
    s=best;PUT(s)if(n>=255){fprintf(stderr,"cap %d\n",i);break;}}
   cnt[i]=n;}

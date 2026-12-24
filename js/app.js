@@ -21,16 +21,20 @@ const busy=ms=>busyUntil=Math.max(busyUntil,performance.now()+ms);
  ruler.addEventListener('wheel',wheel,{passive:false});canvas.addEventListener('wheel',wheel,{passive:false});
  addEventListener('keydown',e=>{if($('sheet').open||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const k={ArrowRight:1,ArrowLeft:-1,PageUp:5,PageDown:-5}[e.key];if(k){e.preventDefault();go(Math.round(ut)+k)}else if(e.key=='Home'){e.preventDefault();go(0)}else if(e.key=='End'){e.preventDefault();go(N-1)}else if(e.key==' '&&!/BUTTON|A/.test(document.activeElement.tagName)){e.preventDefault();flip()}})}
 /* ---------------- the run ---------------- */
-const HAVE_RUN=false,one=()=>u<.12&&GR.S.ready;let asked=false;
+const one=()=>u<.12&&GR.S.ready;let asked=false;
 const run={tau:.16,mode:'lapse',on:!calm,fl:0,front:1,tail:0,since:.2,jam:false};
 let tab=null,tabH=0;const table=()=>{if(tabH!=H){tabH=H;const r=H>5e4&&H<2.3e7?F.runTime(Math.min(H,F.limit().H*.9998)):null;tab=r&&isFinite(r.T)?r.tt:null}return tab};
 const pOf=t=>{const a=table();if(!a)return t;let i=0,n=a.length-1;while(i<n-1&&a[i+1]<t)i++;return cl((i+(t-a[i])/Math.max(a[i+1]-a[i],1e-9))/n,0,1)},tOf=p=>{const a=table();if(!a)return p;const x=p*(a.length-1),i=Math.min(Math.floor(x),a.length-2);return a[i]+(a[i+1]-a[i])*(x-i)};
 const dur=()=>run.mode=='real'?Math.max(T,1):T<2?14:T<70?26:42;
-const keep=()=>store.set(SAVE,run.mode=='real'&&T>90&&T<1e30?{id:STOPS[idx].id,start:Date.now()-run.tau*T*1000}:null);
+const wall=()=>run.mode=='real'&&T>30&&T<1e30,saved=()=>{const s=store.get(SAVE);return s&&STOPS[idx]&&s.id==STOPS[idx].id&&(Date.now()-s.start)/1000<STOPS[idx].t?s:null};
+const keep=()=>{if(!wall())return;run.start=Date.now()-run.tau*T*1000;if(T>90)store.set(SAVE,{id:STOPS[idx].id,start:run.start})};
+const settle=()=>{if(run.mode!='real')return;const s=saved();run.start=s?s.start:Date.now()-run.tau*T*1000;if(s)run.since=1};   // on arriving at another size
 function flip(){if(run.fl>0||forever>.5)return;if(one()&&run.tau<1){run.rush=true;run.on=true;busy(900);$('flip').blur();return}run.fl=1e-6;busy(3200);$('flip').blur()}
 function landed(){const p=pOf(run.tau);run.tau=tOf(1-p);run.since=0;run.front=0;run.tail=0;run.on=true;run.fl=0;keep()}
 $('flip').onclick=flip;
-$('speed').onclick=()=>{run.mode=run.mode=='real'?'lapse':'real';run.on=true;if(run.mode=='real'&&forever<.01&&run.fl==0){if(run.tau<1)run.rush=true;else run.fl=1e-6;busy(3600)}keep();ui(true)};
+$('speed').onclick=()=>{run.mode=run.mode=='real'?'lapse':'real';run.on=true;if(run.mode=='real'&&forever<.01&&run.fl==0){const s=saved();if(s){run.start=s.start;run.since=1;still(s)}else{if(run.tau<1)run.rush=true;else run.fl=1e-6;busy(3600)}}else run.rush=false;ui(true)};
+const hy=n=>n.replace(/\s([a-z]+?)s?$/,'-$1');
+const still=s=>{const k=STOPS.find(q=>q.id==s.id);put($('cap'),`Your ${hy(k.n)} glass is still running. You turned it over on ${new Date(s.start).toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'})}.`);capHold=performance.now()+9000};let capHold=0;
 /* ---------------- looking around ---------------- */
 const view={az:0,el:0,vaz:0,vel:0,zoom:1,drag:false};
 {const P=new Map();let pinch=0,z0=1;const two=()=>{const[a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
@@ -43,7 +47,7 @@ let forever=0,shown='';
 const nb=t=>t.replace(/(\d|tenth|hundred|thousand|million|billion|trillion) (mm|cm|m|km|kg|g|tonnes?|years?|days?|grains|light-years?|Suns|Earths|Moons|MPa|GPa|kPa|Pa|times|in)(?![a-z])/g,'$1\u00a0$2');
 const put=(el,t)=>{t=nb(t);if(el.textContent!==t)el.textContent=t};
 function ui(force){const i=Math.round(u),near=Math.abs(u-i)<.06,s=STOPS[i];
- if(i!=idx||force){idx=i;ticks.forEach((d,k)=>d.classList.toggle('on',k==i));put($('cap'),s.c);document.body.classList.toggle('t',!s.real&&!s.inf);const v=verdict(s);$('hold').dataset.t=v.tone;put($('hold').lastElementChild,v.label);$('hold').hidden=false;ruler.setAttribute('aria-valuenow',i+1);ruler.setAttribute('aria-valuetext',s.n);
+ if(i!=idx||force){const mv=idx!=i;idx=i;ticks.forEach((d,k)=>d.classList.toggle('on',k==i));if(mv||performance.now()>capHold)put($('cap'),s.c);if(mv){T=s.inf?1e112*F.YR:s.t;settle()}document.body.classList.toggle('t',!s.real&&!s.inf);const v=verdict(s);$('hold').dataset.t=v.tone;put($('hold').lastElementChild,v.label);$('hold').hidden=false;ruler.setAttribute('aria-valuenow',i+1);ruler.setAttribute('aria-valuetext',s.n);
   $('flip').disabled=!!s.inf;$('flip').style.opacity=s.inf?.45:1;layout()}
  const title=near?s.n:u>N-2+.5?'Forever':ST.time(T);put($('title'),title);{const n=Math.max(16,title.length),q=innerWidth<800?`min(${(12.5*16/n).toFixed(2)}vw,74px)`:'';if($('title').style.fontSize!=q)$('title').style.fontSize=q}
  put($('stats'),s.inf&&u>N-1.5?'It never runs out':ST.len(near?s.H:H)+' tall'+(F.mass(H)<1.5e53?', '+ST.mass(F.mass(near?s.H:H))+' of sand':''));
@@ -83,25 +87,25 @@ function tick(now){requestAnimationFrame(tick);if(document.hidden){last=now;retu
  /* sand */
  if(run.fl>0){run.fl=Math.min(1,run.fl+dt/(calm?.7:2.2));if(run.fl>=1)landed()}
  else if(run.rush){run.tau=Math.min(1,run.tau+dt/.5);if(run.tau>=1){run.rush=false;run.tail=2;run.fl=1e-6;busy(3000)}}
- else if(run.on&&run.tau<1&&forever<.02&&!run.jam){const a=pOf(run.tau);if(run.mode=='real'&&T>90){run.tau=Math.min(1,run.tau+dt/T)}else run.tau=Math.min(1,run.tau+dt/dur());run.since+=Math.max(pOf(run.tau)-a,0);run.front+=dt/.6;if(run.tau>=1)run.tail=1e-6}
+ else if(run.on&&run.tau<1&&forever<.02&&!run.jam){const a=pOf(run.tau);if(wall()&&run.start)run.tau=cl((Date.now()-run.start)/1000/T,0,1);else run.tau=Math.min(1,run.tau+dt/dur());run.since+=Math.max(pOf(run.tau)-a,0);run.front+=dt/.6;if(run.tau>=1)run.tail=1e-6}
  else if(run.tau>=1)run.tail+=dt/.5;
  const p=pOf(cl(run.tau,0,1)),e=run.fl,ez=one()?e*e*(3-2*e):e<.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2;st.vt=1-p;st.vb=p;st.since=run.since+(calm?.2:0);st.th=ez*Math.PI*.99999+forever*Math.PI/2;if(forever>0){st.vt=mix(1-p,.5,forever);st.vb=1-st.vt}
- st.lift=run.fl>0?.44*Math.pow(Math.sin(Math.PI*ez),.8):0;st.streamLen=.95*Math.min(run.front,1.2)**2;st.streamTop=run.tau>=1?-.5*run.tail*run.tail:0;st.streamOn=(run.on||p>0)&&run.fl==0&&forever==0&&!run.jam&&run.tail<1.1&&(run.tau<1||run.tail>0)&&run.tau>0?1:0;st.forever=forever;
+ st.lift=run.fl>0?.44*Math.pow(Math.sin(Math.PI*ez),.8):0;if(one()&&GR.S.live){st.vt=cl(GR.S.up,0,1);st.vb=1-st.vt}st.streamLen=.95*Math.min(run.front,1.2)**2;st.streamTop=run.tau>=1?-.5*run.tail*run.tail:0;st.streamOn=(run.on||p>0)&&run.fl==0&&forever==0&&!run.jam&&run.tail<1.1&&(run.tau<1||run.tail>0)&&run.tau>0?1:0;st.forever=forever;
  /* camera */
  if(!view.drag){view.az+=view.vaz*dt*60*.9;view.el+=view.vel*dt*60*.9;const k=Math.exp(-dt*4.2);view.vaz*=k;view.vel*=k;if(view.back){view.az*=Math.exp(-dt*6);view.el*=Math.exp(-dt*6);view.zoom+=(1-view.zoom)*(1-Math.exp(-dt*6));if(Math.abs(view.az)+Math.abs(view.el)<.004)view.back=0}}else view.back=0;view.el=cl(view.el,-.02,1.25);view.az=((view.az+Math.PI*3)%(Math.PI*2))-Math.PI;off+=(offT-off)*(1-Math.exp(-dt*6));
  st.H=H;st.az=view.az+(calm?0:.045*Math.sin(time*.13));st.el=view.el+(calm?0:.008*Math.sin(time*.17));st.zoom=view.zoom;
  if(H>2e3)S.initEarth(V.terrain);if(H>3e3&&!S.ready.solar){S.initSolar();warm()}if(H>1e9&&!S.ready.deep){S.initDeep();warm()}
- if(u<1.6&&!asked&&HAVE_RUN){asked=true;GR.load(new URL('../assets/run.bin',import.meta.url).href).then(()=>busy(800)).catch(e=>console.error(e))}
+ if(u<1.6&&!asked&&!intro){asked=true;GR.load(new URL('../assets/run.bin',import.meta.url).href).then(()=>busy(800)).catch(e=>console.error(e))}
  st.pop=loaded?ss(0,.9,time-popT):0;if(loaded&&time-popT<1.1)oldH=0;
- if(ok){A.update(time,w/h,off);A.tint();const g1=GR.show(one(),run.fl,cl(run.tau,0,1),h*pr);V.setBg(g1?1:.5);const ch=Math.abs(H/oldH-1)>1e-5||run.fl>0;if(ch||frames<4||loaded==1){envLeft=14;if(loaded==1){loaded=2;popT=time}}if(ch||frames<4||loaded==2||K.things.whale&&K.things.whale.visible){V.renderShadow(C0,3);if(loaded==2)loaded=3}
+ if(ok){A.update(time,w/h,off);A.tint();const g1=GR.S.live=GR.show(one(),run.fl,cl(run.tau,0,1),h*pr);V.setBg(g1?1:.5);const ch=Math.abs(H/oldH-1)>1e-5||run.fl>0;if(ch||frames<4||loaded==1){envLeft=14;if(loaded==1){loaded=2;popT=time}}if(ch||frames<4||loaded==2||K.things.whale&&K.things.whale.visible){V.renderShadow(C0,3);if(loaded==2)loaded=3}
   if(frames<2)V.updateEnv(true);else if(envLeft>0){envLeft--;V.updateEnv(false)}oldH=H;V.render(time);frames++;if(frames==2)canvas.classList.add('on');drawLabels(w,h,dt)}
  if(now-lastUi>90||act){lastUi=now;ui()}}
 const C0=new V.T.Vector3(0,.5,0);
 const warm=()=>{if(V.ren.compileAsync)V.ren.compileAsync(V.scene,V.cam).catch(()=>{});busy(1500)};
 /* ---------------- begin ---------------- */
-{const id=decodeURIComponent(location.hash.slice(1)),k=STOPS.findIndex(s=>s.id==id),sv=store.get(SAVE),ks=sv?STOPS.findIndex(s=>s.id==sv.id):-1;let s0=4;if(k>=0)s0=k;else if(ks>=0){s0=ks;run.mode='real';run.tau=cl((Date.now()-sv.start)/1000/STOPS[ks].t,0,1);run.on=true}
+{const id=decodeURIComponent(location.hash.slice(1)),k=STOPS.findIndex(s=>s.id==id),sv=store.get(SAVE),ks=sv?STOPS.findIndex(s=>s.id==sv.id):-1;let s0=4,msg=null;if(k>=0)s0=k;else if(ks>=0){s0=ks;const q=(Date.now()-sv.start)/1000/STOPS[ks].t;run.mode='real';run.on=true;run.since=1;run.tau=cl(q,0,1);msg=()=>{if(q<1)still(sv);else{store.set(SAVE,null);run.tail=2;const e=new Date(sv.start+STOPS[ks].t*1000);put($('cap'),`Your ${hy(STOPS[ks].n)} glass ran out on ${e.toLocaleDateString([],{day:'numeric',month:'long'})} at ${e.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`);capHold=performance.now()+20000}}}
  ut=u=s0;H=STOPS[s0].H;T=STOPS[s0].inf?1e112*F.YR:STOPS[s0].t;size();ui(true);
- if(ks>=0&&k<0){run.tau=tOf(pOf(run.tau));put($('cap'),`Your ${STOPS[ks].n.replace(/^1 /,'')} glass is still running. You turned it over on ${new Date(sv.start).toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'})}.`)}
+ if(msg)msg();
  if(k<0&&ks<0&&!calm){ruler.style.scrollSnapType='none';u=ut=1;ruler.scrollLeft=W;intro={t:-1.1,d:5.2,a:1,b:4}}
  document.fonts&&document.fonts.ready.then(()=>{layout();ui(true)});if(ok)requestAnimationFrame(tick);
  K.load(new URL('../assets/things.bin',import.meta.url).href).then(()=>{loaded=1;busy(1200);return S.initNear()}).then(()=>{const idle=window.requestIdleCallback||(f=>setTimeout(f,900));idle(()=>{S.initEarth(V.terrain)});setTimeout(()=>idle(()=>{if(!S.ready.solar&&!(navigator.connection&&navigator.connection.saveData)){S.initSolar();warm()}}),7000)}).catch(e=>{console.error(e)})}

@@ -34,7 +34,7 @@ function body(name,kind,size,map,extra={}){
     L=pow(c,vec3(1.25))*uTint*uSunE/PI*d*mix(.45,1.,pow(nv,.6))*.95*sh;L+=uTint*vec3(.10,.09,.08)*pow(1.-nv,3.)*max(nl+.1,0.)*uSunE*.10;}}
   else{ // a star: granules, spots, limb darkening
    float big=step(3.5,uKind);float fr=mix(15.,3.4,big);float t=uTime*mix(.05,.02,big);vec3 q=o*fr;q+=.6*vec3(vn3(q*.5+t),vn3(q*.5+9.-t),vn3(q*.5+4.));float g=mix(fb3(q*1.9+vec3(0.,t,0.))*1.25,ridge(q+vec3(0.,t,0.)),big);float lf=fb3(o*mix(3.2,1.7,big)+3.);float hot=smoothstep(.42,.85,g);float spot=smoothstep(.27,.20,fb3(o*vec3(4.,6.5,4.)+21.))*(1.-big)*smoothstep(.75,.35,abs(o.y));
-   float mu=pow(nv,mix(.42,.55,big));float lum=(.45+1.05*hot*.8+.55*lf);lum=mix(1.05,lum,uKind>4.5?.28:uKind>3.5?1.:.62)*(.28+.72*mu)*(1.-.75*spot);
+   float mu=pow(nv,mix(.42,.55,big));float lum=(.45+1.05*hot*.8+.55*lf);lum=mix(uKind>4.5?.80:1.05,lum,uKind>4.5?.13:uKind>3.5?1.:.62)*(.28+.72*mu)*(1.-.75*spot);
    vec3 cool=mix(vec3(1.,.20,.02),vec3(.95,.09,.012),big),warm=mix(vec3(1.,.44,.07),vec3(1.,.33,.07),big),wht=mix(vec3(1.,.74,.34),vec3(1.,.55,.20),big);if(uKind>4.5){cool=vec3(.35,.55,1.);warm=vec3(.58,.76,1.);wht=vec3(.85,.93,1.);}
    float k=lum*1.15;L=mix(cool,warm,smoothstep(.25,.85,k));L=mix(L,wht,smoothstep(.75,1.55,k))*k*mix(2.1,1.7,big);}
   O=vec4(L*uF,length(vP-cameraPosition));}`,{u:{uMap:{value:map},uKind:{value:kind},uF:{value:1},uSpin:{value:0},uTint:{value:V(1,1,1)},uAxis:{value:V(0,1,0)},...extra}});
@@ -58,6 +58,7 @@ function orbits(){const N=400,g=new T.BufferGeometry(),p=[],ix=[];for(let i=0;i<
 /* ---- the neighbourhood: real nearest stars, then a drawn field ---- */
 export const NEAR={Proxima:[-.3645,-.1227,.9231,4.246],Barnard:[-.0096,.9378,.3471,5.963],Sirius:[-.1875,-.9728,-.1362,8.6],Vega:[.125,.9621,-.2425,25.04],Arcturus:[-.7838,.6165,-.075,36.7],Altair:[.4593,.858,.23,16.73],Capella:[.1305,-.3144,-.9403,42.9]};
 for(const k in NEAR){const r=NEAR[k][3];NEAR[k]=[...turn(NEAR[k]),r]}
+NEAR.Proxima=[.16,.985,-.06,4.246]; // straight up, so the glass can be seen to fall short of it
 function field(){const n=9600,p=new Float32Array(n*3),c=new Float32Array(n*4),l=new Float32Array(n);let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
  for(let i=0;i<n;i++){p[i*3]=2*R()-1;p[i*3+1]=2*R()-1;p[i*3+2]=2*R()-1;const t=R();c[i*4]=t<.5?1:.72;c[i*4+1]=t<.5?.74:.84;c[i*4+2]=t<.5?.48:1.05;c[i*4+3]=.35+1.3*Math.pow(R(),4);l[i]=i%3}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('c',new T.BufferAttribute(c,4));g.setAttribute('l',new T.BufferAttribute(l,1));
