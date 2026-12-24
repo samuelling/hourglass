@@ -15,8 +15,8 @@ let pr=1;export const setDpr=d=>{pr=d};
 const PER=V.casters,tmp=v3(),K={};
 export const KU=3.64e-31;                                                  // one drawn grain (0.32 mm) stands for the observable universe
 export function camera(aspect,offY=0){const L=Math.log10(st.H),kP=ss(5.75,6.85,L)*(1-ss(7.5,8.25,L)),orb=ss(10.5,11.1,L)*(1-ss(13.6,14.6,L)),gal=ss(19.2,20.4,L)*(1-ss(21.7,22.6,L)),des=ss(27.6,28.6,L);
- const cam=V.cam,hh=Math.max(.80,st.fit||0,(aspect<.8?.60:.70)/aspect),d0=hh/Math.tan(cam.fov*Math.PI/360),d=d0*st.zoom*(1+.50*kP+.22*orb+.12*gal);
- let el=cl(.012+st.el+.15*kP+.40*orb+.36*gal+.02*des,-.35,1.35);const ty=.5-.40*kP-.10*orb-.12*gal-.14*st.forever,az=st.az;
+ const cam=V.cam,hh=Math.max(.80,st.fit||0,(aspect<.8?.60:.70)/aspect),d0=hh/Math.tan(cam.fov*Math.PI/360),d=d0*st.zoom*(1+(aspect<.8?.50:.74)*kP+.22*orb+.12*gal);
+ let el=cl(.012+st.el+.15*kP+.40*orb+.36*gal+.02*des,-.35,1.35);const ty=.5-.34*kP-.10*orb-.12*gal-.14*st.forever,az=st.az;
  cam.position.set(Math.sin(az)*Math.cos(el)*d,ty+Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d);K.d=d;K.ty=ty;K.asp=aspect;K.offY=offY;return{d,ty}}
 const HD=()=>st.H>1e27?st.H*KU:st.H;
 const gh=(x,z)=>height(x,z,HD(),U.uBand.value,U.uWind.value);
@@ -76,7 +76,7 @@ export function place(time){labels.length=0;const H=st.H,L=Math.log10(H),cam=V.c
   const D=2.5e6*LY/H,sa=1.7e5*LY/H,fa=ss(21.2,21.9,L)*ss(.012,.03,sa);gal('andro',.37*D,.36*D+.1,-.85*D,[.95,.3,-.5],fa);lab('andro','Andromeda','2.5 million light-years away',.37*D,.36*D+.1+sa*.4,-.85*D,fa*ss(.3,.5,D)*(1-ss(2.4,3.2,D)))}
  if(obj.fog){const f=ss(23.9,24.6,L)*(1-ss(25.1,25.6,L)),o=obj.fog,u=o.material.uniforms;o.visible=f>.004;u.uB.value=S.BOX/H;u.uF.value=f;u.uCamD.value=K.d}
  if(obj.web){const f=ss(23.6,24.5,L)*(1-ss(25.25,25.75,L)),u=obj.web.material.uniforms,B=S.BOX/H,far=K.d+4.4;obj.web.visible=f>.004;if(obj.web.visible){u.uB.value=B;u.uF.value=f;u.uDpr.value=pr;u.uFar.value=3.4;u.uCamD.value=K.d;S.webBoxes(B,V.cam,far)}lab('web','Threads of galaxies','hundreds of millions of light-years long',-.02,1.12,-.1,f*ss(24.0,24.5,L)*(1-ss(25.2,25.5,L)))}
- {const o=obj.cosmos;if(o){const s=o.userData.size/H,f=(1-ss(3.4,5.4,s))*ss(.0012,.004,s);o.visible=f>.004;if(o.visible){let[x,y,z]=beside(s,1);const dn=ss(.30,.02,s);y=mix(y,s*.5,dn);z=mix(z,.12,dn);x=mix(x,.33,dn);o.position.set(x,y,z);o.scale.setScalar(s);o.material.uniforms.uF.value=f*(1+.6*dn);lab('cosmos','Observable universe','93 billion light-years',x,y+s*.5,z,f*ss(.02,.06,s)*(1-ss(1.6,2.3,s)))}}}
+ {const o=obj.cosmos;if(o){const s=o.userData.size/H,f=(1-ss(3.4,5.4,s))*ss(.0012,.004,s);o.visible=f>.004;if(o.visible){let[x,y,z]=beside(s,1);const dn=ss(.30,.02,s);y=mix(y,s*.5,dn);z=mix(z,.12,dn);x=mix(x,.33,dn);o.position.set(x,y,z);o.scale.setScalar(s);o.material.uniforms.uF.value=f*(1+.6*dn);lab('cosmos','Observable universe','93 billion light-years',x,y+s*.5,z,Math.min(1,f)*ss(.010,.022,s)*(1-ss(1.6,2.3,s)))}}}
  K.des=des;K.deep=deep;K.kS=kS;K.L=L}
 /* light, exposure, look */
 export function look(){const L=Math.log10(st.H),kS=ss(4.9,6.0,L),deep=ss(13.2,14.8,L),des=K.des||0;

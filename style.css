@@ -6,6 +6,7 @@ html,body{height:100%;overflow:hidden;background:#0d1626;color:var(--ink);font:5
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity .9s}
 #c.on{opacity:1}#c:active{cursor:grabbing}
 .shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(10,20,42,.52),rgba(10,20,42,.22) 17%,transparent 31%),linear-gradient(transparent 55%,rgba(20,11,4,.56) 76%,rgba(14,8,4,.88))}
+sup{font-size:.6em;line-height:0;vertical-align:baseline;position:relative;top:-.52em;margin-left:.04em}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:12px}
 [hidden]{display:none!important}

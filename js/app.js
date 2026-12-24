@@ -1,4 +1,5 @@
 import*as V from'./view.js';import*as K from'./things.js';import*as S from'./space.js';import*as A from'./stage.js';import*as F from'./phys.js';import*as ST from'./stops.js';import{verdict,sheet}from'./hold.js';import{Lens}from'./lens.js';import*as GR from'./grains.js';
+const su=t=>t.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>'<sup>'+[...m].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('')+'</sup>'); // the fonts have no matching raised digits
 const $=i=>document.getElementById(i),cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,STOPS=ST.solve(),N=STOPS.length,st=A.st,store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const canvas=$('c'),ruler=$('ruler'),SAVE='hourglass-run';
@@ -8,7 +9,7 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('fail').hidd
 /* ---------------- where we are on the ruler ---------------- */
 let W=92,ut=4,u=4,idx=-1,H=3.5,T=F.YR,busyUntil=0,intro=null;const lH=STOPS.map(s=>Math.log(s.H)),lT=STOPS.map(s=>Math.log(s.inf?1e112*F.YR:s.t));
 const at=(a,x)=>{const i=cl(Math.floor(x),0,N-2),f=cl(x-i,0,1);return a[i]+(a[i+1]-a[i])*f};
-STOPS.forEach((s,i)=>{const d=document.createElement('div');d.textContent=s.k;if(!s.real)d.className='t';d.dataset.i=i;ruler.append(d)});const ticks=[...ruler.children];ruler.setAttribute('aria-valuemax',N);
+STOPS.forEach((s,i)=>{const d=document.createElement('div');d.innerHTML=su(s.k);if(!s.real)d.className='t';d.dataset.i=i;ruler.append(d)});const ticks=[...ruler.children];ruler.setAttribute('aria-valuemax',N);
 const go=(i,smooth=true)=>{i=cl(Math.round(i),0,N-1);intro=null;ruler.scrollTo({left:i*W,behavior:smooth&&!calm?'smooth':'auto'})};
 ruler.addEventListener('scroll',()=>{if(!intro){ut=cl(ruler.scrollLeft/W,0,N-1);busy(500)}},{passive:true});
 const busy=ms=>busyUntil=Math.max(busyUntil,performance.now()+ms);
@@ -45,12 +46,12 @@ const view={az:0,el:0,vaz:0,vel:0,zoom:1,drag:false};
 /* ---------------- words ---------------- */
 let forever=0,shown='';
 const nb=t=>t.replace(/(\d|tenth|hundred|thousand|million|billion|trillion) (mm|cm|m|km|kg|g|tonnes?|years?|days?|grains|light-years?|Suns|Earths|Moons|MPa|GPa|kPa|Pa|times|in)(?![a-z])/g,'$1\u00a0$2');
-const put=(el,t)=>{t=nb(t);if(el.textContent!==t)el.textContent=t};
+const put=(el,t)=>{t=nb(t);if(el._t!==t){el._t=t;const h=su(t);if(h===t)el.textContent=t;else el.innerHTML=h}};
 function ui(force){const i=Math.round(u),near=Math.abs(u-i)<.06,s=STOPS[i];
  if(i!=idx||force){const mv=idx!=i;idx=i;ticks.forEach((d,k)=>d.classList.toggle('on',k==i));if(mv||performance.now()>capHold)put($('cap'),s.c);if(mv){T=s.inf?1e112*F.YR:s.t;settle()}document.body.classList.toggle('t',!s.real&&!s.inf);const v=verdict(s);$('hold').dataset.t=v.tone;put($('hold').lastElementChild,v.label);$('hold').hidden=false;ruler.setAttribute('aria-valuenow',i+1);ruler.setAttribute('aria-valuetext',s.n);
   $('flip').disabled=!!s.inf;$('flip').style.opacity=s.inf?.45:1;layout()}
  const title=near?s.n:u>N-2+.5?'Forever':ST.time(T);put($('title'),title);{const n=Math.max(16,title.length),q=innerWidth<800?`min(${(12.5*16/n).toFixed(2)}vw,74px)`:'';if($('title').style.fontSize!=q)$('title').style.fontSize=q}
- put($('stats'),s.inf&&u>N-1.5?'It never runs out':ST.len(near?s.H:H)+' tall'+(F.mass(H)<1.5e53?', '+ST.mass(F.mass(near?s.H:H))+' of sand':''));
+ put($('stats'),s.inf&&u>N-1.5?'It never runs out':ST.len(near?s.H:H)+' tall'+(F.mass(H)<1.5e53?(m=>m.includes('%')?', sand weighing '+m:', '+m+' of sand')(ST.mass(F.mass(near?s.H:H))):''));
  const real=run.mode=='real',b=$('speed');b.setAttribute('aria-pressed',real);put(b.lastElementChild,real?'Real time':T<2?'Slowed':'Sped up');
  const pr=$('prog');pr.style.visibility=forever>.5?'hidden':'visible';if(forever<=.5){const el=run.tau*T;put($('gone'),run.jam?'Jammed':run.rush?'Emptying':run.fl>0?'Turning':run.tau>=1?'Run out':(el<.95&&T>50?'Just started':ST.time(el)+' in'));$('track').firstChild.style.transform=`scaleX(${cl(run.tau,0,1).toFixed(4)})`;
   put($('left'),run.tau>=1?'':real?(T>90?'ends '+ending():ST.time(Math.max(T-el,0))+' left'):T<2?'14× slower':ST.sig(T/dur(),2).length<9?ST.sig(T/dur(),2)+'× faster':ST.p10(Math.round(Math.log10(T/dur())))+'× faster')}
@@ -60,7 +61,7 @@ function ending(){const left=(1-run.tau)*T;if(left<8.64e7*365*200/1000&&left<8.6
 const dlg=$('sheet');function open(title,html){$('sh').textContent=title;$('sb').innerHTML=html;dlg.showModal();dlg.scrollTop=0}
 dlg.addEventListener('click',e=>{if(e.target==dlg||e.target.closest('.x'))dlg.close()});
 $('about').onclick=()=>open('How this works',$('notes').innerHTML);
-$('hold').onclick=()=>{const s=STOPS[idx],r=sheet(s);let h=r.head?`<p>${r.head}</p>`:'';for(const q of r.rows){let m='';if(q.x!=null){const x=Math.max(q.x,1e-9),w=cl((Math.log10(x)+4)/6,.02,1)*100,c=x>1?'var(--bad)':x>.25?'var(--warn)':'var(--ok)';const pc=x>=1?(x<10?ST.sig(x,2)+'× too much':ST.sig(x,2)+'× too much'):x<.0001?'far below its limit':ST.sig(x*100,2)+'% of its limit';m=`<em>${pc}</em>`;h+=`<div class="chk"><h3>${q.name}${m}</h3><div class="m"><i style="width:${w.toFixed(1)}%;background:${c}"></i></div><p>${q.txt}</p></div>`}else h+=`<div class="chk"><h3>${q.name}</h3><p>${q.txt}</p></div>`}open(s.inf?'Forever':s.real?'Would it hold?':'Thought experiment',h)};
+$('hold').onclick=()=>{const s=STOPS[idx],r=sheet(s);let h=r.head?`<p>${r.head}</p>`:'';for(const q of r.rows){let m='';if(q.x!=null){const x=Math.max(q.x,1e-9),w=cl((Math.log10(x)+4)/6,.02,1)*100,c=x>1?'var(--bad)':x>.25?'var(--warn)':'var(--ok)';const pc=x>=1?(x<10?ST.sig(x,2)+'× too much':ST.sig(x,2)+'× too much'):x<.0001?'far below its limit':ST.sig(x*100,2)+'% of its limit';m=`<em>${pc}</em>`;h+=`<div class="chk"><h3>${q.name}${m}</h3><div class="m"><i style="width:${w.toFixed(1)}%;background:${c}"></i></div><p>${q.txt}</p></div>`}else h+=`<div class="chk"><h3>${q.name}</h3><p>${q.txt}</p></div>`}h=su(nb(h));open(s.inf?'Forever':s.real?'Would it hold?':'Thought experiment',h)};
 /* ---------------- the neck ---------------- */
 let lens=null;const lbox=$('lens'),hum=$('hum');
 function lensEnv(){if(!lens)return;const h=+hum.value,g=STOPS[idx].real?Math.max(F.gNeck(STOPS[idx].H,Math.round(pOf(cl(run.tau,0,1))*(F.NPG-1))),.05)/F.g0:1,c=F.cohesion(F.P.d,h);put($('humo'),h+'%');lens.env(g,c,c<1?.005:h>80?.03:.012,ss(35,95,h));lens.g0=g}
